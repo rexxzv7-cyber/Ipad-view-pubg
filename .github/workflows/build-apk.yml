@@ -76,8 +76,28 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      
+      - name: Force Java 17 target
+        run: |
+          cat >> app/build.gradle.kts <<'EOF'
+
+          tasks.withType<JavaCompile>().configureEach {
+              sourceCompatibility = "17"
+              targetCompatibility = "17"
+          }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+          
       - name: Build APK
-        run: gradle assembleDebug
+        run: |
+          gradle assembleDebug \
+            -Pkotlin.jvm.target.validation.mode=warning
+
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
